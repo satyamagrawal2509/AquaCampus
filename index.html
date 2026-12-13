@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaCampus – Find. Check. Report.</title>
+<meta name="claude:search" content="Interactive website prototype of AquaCampus, a campus water point finder with a map, colour-coded status, details, directions, QR scan simulation and a problem report flow. Shows as a normal website on desktop and a phone-style app on mobile.">
+<meta name="description" content="AquaCampus – find a working, clean water point on campus, check its status and report problems.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💧</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="phone" id="phone">
+<div class="status"><span>9:41</span><span>5G ▬</span></div>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+ <div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></div><div><b>AquaCampus</b><small>Find. Check. Report.</small></div></div>
+ <div class="kick">CLEAN WATER, LESS GUESSWORK</div>
+ <h1>A better way to refill on campus.</h1>
+ <p class="sub">Find a water point, check its status, and make every refill a little easier.</p>
+ <div class="hero"><h3>Explore your campus</h3><p id="hsub"></p><button class="btn w" onclick="go('map')">View Map</button></div>
+ <div class="row" onclick="scan()"><div class="ic">▣</div><div class="grow"><b>Scan QR Code</b><small>Check a water point instantly</small></div><span class="chev">›</span></div>
+ <div class="lab">CAMPUS AT A GLANCE</div>
+ <div class="stats"><div class="stat"><div style="color:var(--blue)">💧</div><b id="n1"></b><span>Water points</span></div><div class="stat"><div style="color:var(--green)">✓</div><b id="n2"></b><span>Working now</span></div></div>
+</section>
+
+<!-- MAP -->
+<section class="screen" id="map">
+ <div class="top"><button class="back" onclick="go('home')">←</button><div><h2>Campus map</h2><small style="color:var(--grey)">Northbridge College · Sample campus</small></div></div>
+ <div class="search"><span style="color:var(--grey)">⌕</span><input id="q" placeholder="Search water points" oninput="renderList()"></div>
+ <div class="mcol"><div class="map" id="mapbox"></div>
+ <div class="legend"><span><i style="background:var(--green)"></i>Clean &amp; working</span><span><i style="background:var(--amber)"></i>Issues reported</span><span><i style="background:#7b8190"></i>Currently unavailable</span></div></div>
+ <div class="lcol"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px;color:var(--ink)">Nearby water points</b><small style="color:var(--grey)" id="tot"></small></div>
+ <div id="list"></div></div>
+</section>
+
+<!-- DETAIL -->
+<section class="screen" id="detail">
+ <div class="top"><button class="back" onclick="go('map')">←</button><h2>Water point</h2></div>
+ <div id="dbody"></div>
+</section>
+
+<!-- REPORT -->
+<section class="screen" id="report">
+ <div class="top"><button class="back" onclick="go(cur?'detail':'home')">←</button><h2>Report a problem</h2></div>
+ <div class="card" style="display:flex;gap:12px;align-items:center"><span style="color:var(--blue);font-size:22px">◎</span><div style="flex:1"><small style="color:var(--grey);font-size:11px;font-weight:700">REPORTING AT</small><select id="rsel" class="sel2" style="margin:6px 0 0;padding:8px;font-weight:700" onchange="setCur(this.value)"></select><small style="color:var(--grey)" id="rloc"></small></div></div>
+ <h2 style="font-size:24px;color:var(--ink);margin:18px 0 4px">What's the problem?</h2>
+ <p class="sub" style="margin-bottom:14px">Select the issue that best describes it.</p>
+ <div id="opts"></div>
+ <div class="lab" style="margin-top:14px">PHOTO · OPTIONAL</div>
+ <label class="photo" id="ph"><span>📷</span><span style="flex:1">Add a photo</span><span style="font-size:22px">+</span><input type="file" accept="image/*" hidden onchange="photo(this)"></label>
+ <small style="color:var(--grey);display:block;margin-bottom:18px">A photo helps the facilities team resolve it faster.</small>
+ <button class="btn p" onclick="submitR()">Submit Report</button>
+</section>
+
+<!-- CONFIRM -->
+<section class="screen" id="confirm">
+ <h2 style="font-size:22px;color:var(--ink);margin:6px 0">Report confirmation</h2>
+ <div class="ok"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#1e8a5a" stroke-width="1.8"><path d="M4 12l5 5L20 6"/></svg></div>
+ <h1 class="center" style="font-size:28px">Report Submitted Successfully!</h1>
+ <p class="sub center">Thank you for helping us maintain clean drinking-water facilities.</p>
+ <div class="card"><small style="color:var(--grey);font-size:11px;font-weight:700">REPORT SENT TO CAMPUS FACILITIES</small><div id="cbody" style="margin-top:10px"></div></div>
+ <p class="sub center" style="margin-top:20px">The facilities team will review your report.</p>
+ <button class="btn p" onclick="go('map')">Back to Map</button>
+</section>
+
+<!-- PROFILE -->
+<section class="screen" id="profile">
+ <h2 style="font-size:26px;color:var(--ink);margin:10px 0 16px;font-weight:800">Profile</h2>
+ <div class="card" style="display:flex;gap:14px;align-items:center"><div class="logo" style="border-radius:50%">A</div><div><b style="color:var(--ink)">Student</b><small style="display:block;color:var(--grey)">Northbridge College</small></div></div>
+ <div class="lab">MY REPORTS</div><div id="myr"><p class="sub">No reports yet.</p></div>
+ <button class="btn o" style="margin-top:14px" onclick="resetDemo()">Reset demo data</button>
+</section>
+
+<nav class="nav" id="nav"><button data-t="home" class="on" onclick="go('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</button><button data-t="map" class="desk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/></svg>Map</button><button data-t="report" onclick="go('report')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h12l-2 4 2 4H5"/></svg>Report</button><button data-t="profile" onclick="go('profile')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button></nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><b style="font-size:18px">Point your camera at the QR code</b><div class="scan"></div><small>Demo: tap a water point to simulate a scan</small><div class="chips" id="chips"></div><button class="chips" style="background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer" onclick="closeScan()">Cancel</button></div>
+</div>
+<script src="script.js"></script></body></html>
